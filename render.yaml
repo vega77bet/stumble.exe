@@ -1,0 +1,46 @@
+services:
+  - type: web
+    name: stumble-exe-api
+    runtime: node
+    plan: free
+    rootDir: Services/Backend
+    buildCommand: npm ci --omit=dev
+    startCommand: node index.js
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: "24"
+      - key: NODE_ENV
+        value: production
+      - key: STUMBLE_PUBLIC_API
+        value: "true"
+      - key: BIND_HOST
+        value: 0.0.0.0
+      - key: MONGO_DB_NAME
+        value: stumbleexe_public
+      - key: mongoUri
+        sync: false
+      - key: LeagueSalt
+        sync: false
+
+  - type: web
+    name: stumble-exe-backbone
+    runtime: node
+    plan: free
+    rootDir: Services/Backbone
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health/check
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: ENVIRONMENT
+        value: production
+      - key: PORT
+        value: 10000
+      - key: DISABLE_DISCORD
+        value: "true"
+      - key: DATABASE_URI
+        sync: false
+      - key: BACKEND_URL
+        sync: false

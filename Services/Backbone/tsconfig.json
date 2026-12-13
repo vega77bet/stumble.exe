@@ -1,0 +1,23 @@
+{
+  "compilerOptions": {
+    "incremental": true,
+
+    "target": "ESNext",
+
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+
+    "esModuleInterop": true,
+    "resolveJsonModule": true,
+
+    "skipLibCheck": true,
+    "strict": false,
+
+    "rootDir": "./Source",
+    "outDir": "./bin",
+
+    "isolatedModules": true
+  },
+
+  "include": ["Source/**/*"]
+}
