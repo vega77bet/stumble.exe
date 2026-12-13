@@ -37,7 +37,7 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
   const TournamentXController = injectedTournamentXController || require("./BackendUtils").TournamentXController;
   const router = express.Router({ caseSensitive: true });
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
-  const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };
+  const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };\n  const jsonBody = express.json({ limit: "16kb" });
   router.get("/", (_req, res) => res.type("text").send("Stumble EXE — API do jogo"));
   router.get("/api/v1/ping", (_req, res) => res.json({ status: "ok" }));
   router.get("/onlinecheck", (_req, res) => res.send("OK"));
@@ -116,11 +116,11 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
     invitationopens: new Date(t.startTime).toISOString(), invitationcloses: new Date(t.endTime).toISOString(),
     checkIn: false, inviteStatus: 0
   }));
-  router.post("/api/v2/tournamentGetList", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
+  router.post("/api/v2/tournamentGetList", jsonBody, noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
     const tournaments = tournamentList();
     res.json({ tournaments, totalResultCount: tournaments.length, maxResults: tournaments.length, currentPage: 1 });
   });
-  router.post("/api/v1/tournamentSignup", noCache, requireSession, limit(120, req => String(req.user.id)), asyncRoute(async (req, res) => {
+  router.post("/api/v1/tournamentSignup", jsonBody, noCache, requireSession, limit(120, req => String(req.user.id)), asyncRoute(async (req, res) => {
     const tournamentId = String(req.body?.tournamentId ?? "");
     const controller = TournamentXController;
     const tournament = controller?.tournaments?.find(t => String(t.id) === tournamentId);
@@ -131,14 +131,14 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
     });
     res.status(result.code).json({ status: result.code === 200 ? 1 : 0, ...(result.body || {}) });
   }));
-  router.post("/api/v2/tournamentGetData", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
+  router.post("/api/v2/tournamentGetData", jsonBody, noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
     const tournamentId = String(req.body?.tournamentId ?? "");
     const t = TournamentXController?.tournaments?.find(item => String(item.id) === tournamentId);
     if (!t) return res.status(404).json({ status: 0, message: "Torneio não encontrado" });
     const player = t.players?.find(p => p.userId === req.user.id || p.stumbleId === req.user.stumbleId);
     res.json({ status: 1, data: { tournamentData: tournamentList().filter(item => item.id === tournamentId), party: [], userMatch: player ? { id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [{ userId: String(req.user.id), nick: req.user.username, checkedIn: req.body?.readyForNextMatch === 1 }] } : null, userMatches: [], userPosition: [] } });
   });
-  router.post("/api/v1/tournamentGetMatches", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
+  router.post("/api/v1/tournamentGetMatches", jsonBody, noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
     const tournamentId = String(req.body?.tournamentId ?? "");
     const t = TournamentXController?.tournaments?.find(item => String(item.id) === tournamentId);
     if (!t) return res.status(404).json({ status: 0, matches: [] });
