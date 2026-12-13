@@ -34,7 +34,7 @@ function profile(user) {
 }
 
 function mount(app, express, { database, UserModel, MatchmakingController, TournamentXController: injectedTournamentXController, sendShared, generatePhotonJwt }) {
-  const TournamentXController = injectedTournamentXController || require('./BackendUtils').TournamentXController;
+  const TournamentXController = injectedTournamentXController || require("./BackendUtils").TournamentXController;
   const router = express.Router({ caseSensitive: true });
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
   const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };
@@ -123,7 +123,8 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
   router.post("/api/v1/tournamentSignup", noCache, requireSession, limit(120, req => String(req.user.id)), asyncRoute(async (req, res) => {
     const tournamentId = String(req.body?.tournamentId ?? "");
     const controller = TournamentXController;
-    if (!controller?.tournaments?.some(t => String(t.id) === tournamentId)) return res.status(404).json({ status: 0, message: "Torneio não encontrado" });
+    const tournament = controller?.tournaments?.find(t => String(t.id) === tournamentId);
+    if (!tournament) return res.status(404).json({ status: 0, message: "Torneio não encontrado" });
     const result = await new Promise(resolve => {
       const response = { statusCode: 200, status(code) { this.statusCode = code; return this; }, json(body) { resolve({ code: this.statusCode, body }); } };
       controller.join({ ...req, params: { tournamentId } }, response).catch(error => resolve({ code: 500, body: { message: error.message } }));
@@ -145,15 +146,6 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
     const matches = player ? [{ id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [{ userId: String(req.user.id), nick: req.user.username, checkedIn: true }] }] : [];
     res.json({ status: 1, matches, pagination: { totalResultCount: matches.length, maxResults: matches.length, currentPage: 1 } });
   });
-  router.post("/api/v1/tournamentGetScores", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
-    res.json({ status: 1, scores: [], pagination: { totalResultCount: 0, maxResults: 50, currentPage: 1 } });
-  });
-  router.post("/api/v1/gameSessionCreate", noCache, requireSession, limit(120, req => String(req.user.id)), (_req, res) => {
-    res.json({ status: 3, code: 1, accepted: true });
-  });
-  router.post("/api/v1/gameSessionSetResult", noCache, requireSession, limit(120, req => String(req.user.id)), (_req, res) => {
-    res.json({ status: 1, code: 1, accepted: true });
-  });
   router.use((err, _req, res, _next) => {
     const status = [400,404,413].includes(err.status) ? err.status : 500;
     res.status(status).json({ message: status === 500 ? "Falha interna." : "Requisição inválida." });
@@ -167,3 +159,4 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
 }
 
 module.exports = { mount };
+
