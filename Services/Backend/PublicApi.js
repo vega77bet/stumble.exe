@@ -137,6 +137,23 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
     const player = t.players?.find(p => p.userId === req.user.id || p.stumbleId === req.user.stumbleId);
     res.json({ status: 1, data: { tournamentData: tournamentList().filter(item => item.id === tournamentId), party: [], userMatch: player ? { id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [] } : null, userMatches: [], userPosition: [] } });
   });
+  router.post("/api/v1/tournamentGetMatches", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
+    const tournamentId = String(req.body?.tournamentId ?? "");
+    const t = TournamentXController?.tournaments?.find(item => String(item.id) === tournamentId);
+    if (!t) return res.status(404).json({ status: 0, matches: [] });
+    const player = t.players?.find(p => p.userId === req.user.id || p.stumbleId === req.user.stumbleId);
+    const matches = player ? [{ id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [{ userId: String(req.user.id), nick: req.user.username, checkedIn: true }] }] : [];
+    res.json({ status: 1, matches, pagination: { totalResultCount: matches.length, maxResults: matches.length, currentPage: 1 } });
+  });
+  router.post("/api/v1/tournamentGetScores", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
+    res.json({ status: 1, scores: [], pagination: { totalResultCount: 0, maxResults: 50, currentPage: 1 } });
+  });
+  router.post("/api/v1/gameSessionCreate", noCache, requireSession, limit(120, req => String(req.user.id)), (_req, res) => {
+    res.json({ status: 3, code: 1, accepted: true });
+  });
+  router.post("/api/v1/gameSessionSetResult", noCache, requireSession, limit(120, req => String(req.user.id)), (_req, res) => {
+    res.json({ status: 1, code: 1, accepted: true });
+  });
   router.use((err, _req, res, _next) => {
     const status = [400,404,413].includes(err.status) ? err.status : 500;
     res.status(status).json({ message: status === 500 ? "Falha interna." : "Requisição inválida." });
