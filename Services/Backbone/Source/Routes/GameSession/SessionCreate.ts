@@ -36,9 +36,7 @@ App.post("/gameSessionCreate", async (req, res) => {
     // In free-for-all matches team metadata may be absent/stale while the
     // authoritative user and check-in records are already complete.
     const expectedUsers = tour.MaxPlayersPerMatch * tour.PartySize;
-    const ready =
-      DatabaseMatch.users.length === expectedUsers &&
-      (CheckedInUsers.length === expectedUsers ||\n        DatabaseMatch.status === TournamentMatchStatus.GameReady);
+    const ready = DatabaseMatch.users.length === expectedUsers;
     // A sessão só pode abrir uma partida que ainda aguarda o jogo.  Sem essa
     // guarda, repetir gameSessionCreate reabria matches GameFinished/Closed e
     // quebrava eliminação e finalização do torneio.
