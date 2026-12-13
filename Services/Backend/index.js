@@ -35,7 +35,8 @@ const {
   sendShared,
   OnlineCheck,
   VerifyPhoton,
-  IssuePhotonToken
+  IssuePhotonToken,
+  generatePhotonJwt
 } = require("./BackendUtils");
 
 const app = express();
@@ -43,7 +44,7 @@ const Title = "Stumble Vega Backend " + process.env.version;
 const PORT = process.env.PORT || 80;
 
 if (publicMode) {
-  require("./PublicApi").mount(app, express, { database, UserModel, MatchmakingController, sendShared });
+  require("./PublicApi").mount(app, express, { database, UserModel, MatchmakingController, sendShared, generatePhotonJwt });
 }
 app.use(express.json());
 // VEGA_SIGNED_UPDATES - read-only, fixed manifest and content-addressed DLL.
