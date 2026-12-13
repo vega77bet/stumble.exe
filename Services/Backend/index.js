@@ -636,7 +636,7 @@ app.post('/admin/userid/reset', (req, res) => {
 
 app.use(errorControll);
 
-app.listen(PORT, process.env.BIND_HOST || '127.0.0.1', async () => {
+app.listen(PORT, process.env.BIND_HOST || '0.0.0.0', async () => {
   const currentDate = new Date().toLocaleString().replace(",", " |");
   console.clear();
   Console.log(
