@@ -46,7 +46,7 @@ App.post("/gameSessionCreate", async (req, res) => {
       DatabaseMatch.status === TournamentMatchStatus.WaitingForOpponent ||
       DatabaseMatch.status === TournamentMatchStatus.GameReady;
 
-    if (CanStart && ready && +new Date(DatabaseMatch.deadline)>Date.now()) {
+    if (CanStart && ready) {
       await Match.updateOne({id:MatchId,status:DatabaseMatch.status},{$set:{status:TournamentMatchStatus.GameInProgress}});
       const current=await Match.findOne({id:MatchId}).select("status").lean();if(!current)return res.status(404).json({});DatabaseMatch.status=current.status;
     }
