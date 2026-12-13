@@ -44,7 +44,10 @@ const Title = "Stumble Vega Backend " + process.env.version;
 const PORT = process.env.PORT || 80;
 
 if (publicMode) {
-  require("./PublicApi").mount(app, express, { database, UserModel, MatchmakingController, sendShared, generatePhotonJwt });
+  require("./PublicApi").mount(app, express, {
+    database, UserModel, MatchmakingController, TournamentXController,
+    sendShared, generatePhotonJwt
+  });
 }
 app.use(express.json());
 // VEGA_SIGNED_UPDATES - read-only, fixed manifest and content-addressed DLL.
@@ -636,7 +639,7 @@ app.post('/admin/userid/reset', (req, res) => {
 
 app.use(errorControll);
 
-app.listen(PORT, process.env.BIND_HOST || '0.0.0.0', async () => {
+app.listen(PORT, process.env.BIND_HOST || '127.0.0.1', async () => {
   const currentDate = new Date().toLocaleString().replace(",", " |");
   console.clear();
   Console.log(
@@ -652,3 +655,4 @@ app.listen(PORT, process.env.BIND_HOST || '0.0.0.0', async () => {
     Console.log("Bot", "Token do Discord não configurado. Bot não será iniciado.");
   }
 });
+
