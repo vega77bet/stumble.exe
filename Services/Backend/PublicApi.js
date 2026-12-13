@@ -33,7 +33,7 @@ function profile(user) {
   };
 }
 
-function mount(app, express, { database, UserModel, MatchmakingController, TournamentXController, sendShared, generatePhotonJwt }) {
+function mount(app, express, { database, UserModel, MatchmakingController, TournamentXController: injectedTournamentXController, sendShared, generatePhotonJwt }) {\n  const TournamentXController = injectedTournamentXController || require('./BackendUtils').TournamentXController;
   const router = express.Router({ caseSensitive: true });
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
   const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };
