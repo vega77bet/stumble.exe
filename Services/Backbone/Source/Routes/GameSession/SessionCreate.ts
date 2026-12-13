@@ -38,7 +38,7 @@ App.post("/gameSessionCreate", async (req, res) => {
     const expectedUsers = tour.MaxPlayersPerMatch * tour.PartySize;
     const ready =
       DatabaseMatch.users.length === expectedUsers &&
-      CheckedInUsers.length === expectedUsers;
+      (CheckedInUsers.length === expectedUsers ||\n        DatabaseMatch.status === TournamentMatchStatus.GameReady);
     // A sessão só pode abrir uma partida que ainda aguarda o jogo.  Sem essa
     // guarda, repetir gameSessionCreate reabria matches GameFinished/Closed e
     // quebrava eliminação e finalização do torneio.
