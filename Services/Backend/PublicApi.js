@@ -37,7 +37,8 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
   const TournamentXController = injectedTournamentXController || require("./BackendUtils").TournamentXController;
   const router = express.Router({ caseSensitive: true });
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
-  const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };\n  const jsonBody = express.json({ limit: "16kb" });
+  const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };
+  const jsonBody = express.json({ limit: "16kb" });
   router.get("/", (_req, res) => res.type("text").send("Stumble EXE — API do jogo"));
   router.get("/api/v1/ping", (_req, res) => res.json({ status: "ok" }));
   router.get("/onlinecheck", (_req, res) => res.send("OK"));
