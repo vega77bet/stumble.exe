@@ -135,7 +135,7 @@ function mount(app, express, { database, UserModel, MatchmakingController, Tourn
     const t = TournamentXController?.tournaments?.find(item => String(item.id) === tournamentId);
     if (!t) return res.status(404).json({ status: 0, message: "Torneio não encontrado" });
     const player = t.players?.find(p => p.userId === req.user.id || p.stumbleId === req.user.stumbleId);
-    res.json({ status: 1, data: { tournamentData: tournamentList().filter(item => item.id === tournamentId), party: [], userMatch: player ? { id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [] } : null, userMatches: [], userPosition: [] } });
+    res.json({ status: 1, data: { tournamentData: tournamentList().filter(item => item.id === tournamentId), party: [], userMatch: player ? { id: `match-${tournamentId}`, status: 1, phaseid: 1, groupid: 0, roundid: 1, users: [{ userId: String(req.user.id), nick: req.user.username, checkedIn: req.body?.readyForNextMatch === 1 }] } : null, userMatches: [], userPosition: [] } });
   });
   router.post("/api/v1/tournamentGetMatches", noCache, requireSession, limit(120, req => String(req.user.id)), (req, res) => {
     const tournamentId = String(req.body?.tournamentId ?? "");
