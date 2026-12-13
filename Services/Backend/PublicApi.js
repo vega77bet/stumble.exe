@@ -30,7 +30,7 @@ function profile(user) {
   };
 }
 
-function mount(app, express, { database, UserModel, MatchmakingController, sendShared }) {
+function mount(app, express, { database, UserModel, MatchmakingController, sendShared, generatePhotonJwt }) {
   const router = express.Router({ caseSensitive: true });
   const asyncRoute = handler => (req, res, next) => Promise.resolve(handler(req, res, next)).catch(next);
   const noCache = (_req, res, next) => { res.set("Cache-Control", "no-store"); next(); };
@@ -76,7 +76,7 @@ function mount(app, express, { database, UserModel, MatchmakingController, sendS
       ) || await users.findOne(activeAccount);
       if (!user) return res.sendStatus(403);
     }
-    return res.json({ userId: user.id, username: user.username, accessToken: user.token, User: profile(user), serverAssignedIdentity: true });
+    return res.json({ userId: user.id, username: user.username, accessToken: user.token, PhotonJwt: await generatePhotonJwt(user), User: profile(user), serverAssignedIdentity: true });
   }));
 
   const requireSession = asyncRoute(async (req, res, next) => {
