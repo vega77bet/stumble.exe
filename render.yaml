@@ -38,6 +38,8 @@ services:
         value: production
       - key: PORT
         value: 10000
+      - key: BIND_HOST
+        value: 0.0.0.0
       - key: DISABLE_DISCORD
         value: "true"
       - key: DATABASE_URI
