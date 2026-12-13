@@ -42,6 +42,8 @@ services:
         value: 0.0.0.0
       - key: DISABLE_DISCORD
         value: "true"
+      - key: BACKBONE_BACKEND_DB_NAME
+        value: stumbleexe_public
       - key: DATABASE_URI
         sync: false
       - key: BACKEND_URL
